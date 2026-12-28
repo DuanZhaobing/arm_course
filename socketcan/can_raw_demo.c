@@ -69,7 +69,7 @@ static int can_open(const char *ifname)
     return fd;
 }
 
-static int can_set_filter(int fd, canid id)
+static int can_set_filter(int fd, canid_t id)
 {
     struct can_filter filter =
         {
@@ -91,7 +91,7 @@ static int can_send(int fd, const struct can_frame *frame)
     }
 
     if (n != CAN_MTU) {
-        fprintf(stderr."Unexpected Tx size: %zd\n", n);
+        fprintf(stderr, "Unexpected Tx size: %zd\n", n);
         return -1;
     }
 
@@ -117,7 +117,7 @@ static int can_receive(int fd, struct can_frame *frame, int timeout_ms)
         int64_t now = monotonic_ms();
         if (now < 0) {
             perror("clocl_gettimer");
-            read - 1;
+            return -1;
         }
 
         int64_t remaining = deadline - now;
@@ -167,8 +167,10 @@ static int can_receive(int fd, struct can_frame *frame, int timeout_ms)
 
 static void print_frame(const char *direction, const struct can_frame *frame)
 {
-    bool   extend = (frame->canid & CAN_EFF_FLAG) != 0;
-    can_id id     = frame->canid & (extended ? CAN_EFF_MASK : CAN_SFF_MASK);
+    bool extended = (frame->canid_t & CAN_EFF_FLAG) != 0;
+
+    can_id id = frame->canid_t & (extended ? CAN_EFF_MASK : CAN_SFF_MASK);
+
     printf("%s ID=0x%0*X LEN=%u DATA=",
            direction,
            extended ? 8 : 3,
